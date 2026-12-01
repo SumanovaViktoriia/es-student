@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <errno.h>
 #include "api-commands.h"
 #include "api.h"
 #include "firmware.h"
@@ -29,15 +30,17 @@
 static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
 
 static uint8_t scope_rx[UART_TASK_MAX];
+static uint32_t scope_baud;
 static size_t scope_rx_size;
 static uint32_t scope_rx_errors;
 
 static bool parse_u32(const char *text, uint32_t *number)
 {
-    if (text == NULL) return false;
+    if (text == NULL || *text == '\0' || *text == '-') return false;
     char *end;
+    errno = 0;
     unsigned long val = strtoul(text, &end, 10);
-    if (*end != '\0') return false;
+    if (errno == ERANGE || end == text || *end != '\0' || val > UINT32_MAX) return false;
     *number = (uint32_t)val;
     return true;
 }
@@ -46,8 +49,9 @@ static bool parse_i32(const char *text, int32_t *number)
 {
     if (text == NULL) return false;
     char *end;
+    errno = 0;
     long val = strtol(text, &end, 10);
-    if (*end != '\0') return false;
+    if (errno == ERANGE || end == text || *end != '\0' || val < INT32_MIN || val > INT32_MAX) return false;
     *number = (int32_t)val;
     return true;
 }
@@ -470,6 +474,8 @@ static void print_block(const uint8_t *data, size_t size, uint32_t errors)
 
 static void print_block_poll(const uint8_t *data, size_t size, uint32_t errors)
 {
+    platform_uart_rx_irq_set(false);
+
     static uint8_t block[BLOCK_SIZE];
     for (uint32_t i = 0; i < BLOCK_SIZE; i++)
     {
@@ -477,11 +483,11 @@ static void print_block_poll(const uint8_t *data, size_t size, uint32_t errors)
     }
 
     uint32_t match = 1;
-    if (size != BLOCK_SIZE)
+    if (size == 0 || size > BLOCK_SIZE)
     {
         match = 0;
     }
-    else if (memcmp(data, block, BLOCK_SIZE) != 0)
+    else if (memcmp(data, block, size) != 0)
     {
         match = 0;
     }
@@ -530,9 +536,9 @@ static void cmd_block(const command_t *command)
 
 static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
 {
+    if (size > sizeof(scope_rx)) size = sizeof(scope_rx);
     scope_rx_size = size;
     scope_rx_errors = errors;
-    if (size > sizeof(scope_rx)) size = sizeof(scope_rx);
     memcpy(scope_rx, data, size);
 }
 
@@ -547,7 +553,7 @@ static void print_scope(bool ok)
     const uint16_t *samples = platform_block_samples(&count);
 
     printf("scope: %u samples, %u Hz, %u baud, uart1 ",
-           (unsigned)count, PLATFORM_SAMPLE_RATE_HZ, 115200);
+           (unsigned)count, PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud);
     print_bytes(scope_rx, scope_rx_size);
     printf(" ");
     print_errors(scope_rx_errors);
@@ -591,6 +597,7 @@ static void cmd_scope(const command_t *command)
         return;
     }
 
+    scope_baud = baud;
     scope_rx_size = 0;
     scope_rx_errors = 0;
 

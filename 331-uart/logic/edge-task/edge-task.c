@@ -26,7 +26,6 @@ static uint32_t fall_us;
 static void enter(edge_state_t new_state)
 {
     state = new_state;
-    phase_start_us = systime_us();
 
     switch (new_state)
     {
@@ -45,6 +44,7 @@ static void enter(edge_state_t new_state)
         default:
             break;
     }
+    phase_start_us = systime_us();
 }
 
 static void finish(bool ok, uint32_t r_us, uint32_t f_us)
@@ -94,8 +94,6 @@ void edge_task_handle(void)
         case EDGE_DISCHARGE:
             if (voltage < EMPTY_V)
             {
-                rise_us = (uint32_t)(now_us - phase_start_us);
-                phase_start_us = now_us;
                 enter(EDGE_RISE);
             }
             break;

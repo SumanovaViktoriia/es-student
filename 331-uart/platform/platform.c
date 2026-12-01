@@ -55,6 +55,7 @@ static void on_uart0_rx(void)
 static void on_block_done(void)
 {
     dma_hw->ints0 = 1u << block_dma_chan;
+    adc_run(false);
     block_running = false;
 }
 
@@ -62,7 +63,7 @@ static void adc_free_running(void)
 {
     adc_set_clkdiv(0);
     adc_fifo_setup(true, true, 1, false, false);
-    adc_run(true);
+
 }
 
 static void adc_one_shot(void)
@@ -70,7 +71,7 @@ static void adc_one_shot(void)
     adc_run(false);
     adc_fifo_drain();
     adc_set_clkdiv(0);
-    adc_fifo_setup(true, true, 1, false, false);
+    adc_fifo_setup(false, false, 1, false, false);
 }
 
 void platform_init(void)
@@ -258,6 +259,7 @@ bool platform_block_start(uint32_t count)
     block_count = count;
     block_running = true;
 
+    adc_one_shot();
     adc_select_input(ADC_CHANNEL);
     adc_free_running();
 
@@ -272,6 +274,7 @@ bool platform_block_start(uint32_t count)
                           &adc_hw->fifo,
                           count,
                           true);
+    adc_run(true);
 
     return true;
 }
@@ -283,7 +286,7 @@ bool platform_block_done(void)
 
 const uint16_t *platform_block_samples(uint32_t *count)
 {
-    adc_run(false);
+    adc_one_shot();
     if (count != NULL)
     {
         *count = block_count;

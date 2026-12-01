@@ -3,7 +3,6 @@
 
 #include <stdatomic.h>
 
-// Состояние меняет обработчик I²C, а суперцикл читает его.
 static _Atomic uint8_t led_state;
 
 static enum
@@ -82,7 +81,7 @@ void slave_device_handle(void)
 
     if (spi_phase != SPI_COMMAND && !platform_spi_slave_selected())
     {
-        // Новый кадр начинается с пустых очередей, даже после обрыва.
+
         platform_spi_slave_reset();
 
         spi_phase = SPI_COMMAND;

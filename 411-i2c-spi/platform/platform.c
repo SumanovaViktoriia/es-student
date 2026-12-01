@@ -14,9 +14,9 @@ void platform_master_init(void)
     stdio_init_all();
     i2c_init(i2c0, BUS_BAUD);
         gpio_disable_pulls(8);
-        gpio_set_function(8, GPIO_FUNC_I2C);   // SDA
+        gpio_set_function(8, GPIO_FUNC_I2C);
         gpio_disable_pulls(9);
-        gpio_set_function(9, GPIO_FUNC_I2C);   // SCL
+        gpio_set_function(9, GPIO_FUNC_I2C);
 
     for (uint cs = 0; cs < PLATFORM_SPI_CS_COUNT; cs++)
         {
@@ -28,10 +28,10 @@ void platform_master_init(void)
 
         spi_init(spi0, BUS_BAUD);
         spi_set_format(spi0, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
-        gpio_set_function(2, GPIO_FUNC_SPI);  // SCK
-        gpio_set_function(3, GPIO_FUNC_SPI);  // MOSI
+        gpio_set_function(2, GPIO_FUNC_SPI);
+        gpio_set_function(3, GPIO_FUNC_SPI);
         gpio_pull_down(4);
-        gpio_set_function(4, GPIO_FUNC_SPI);  // MISO
+        gpio_set_function(4, GPIO_FUNC_SPI);
 }
 
 bool platform_i2c_write(uint8_t address, uint8_t reg, uint8_t value)
@@ -85,7 +85,6 @@ void platform_start_core1(void (*entry)(void))
     multicore_launch_core1(entry);
 }
 
-
 static void i2c_slave_event(i2c_inst_t *i2c, i2c_slave_event_t event)
 {
     switch (event)
@@ -110,7 +109,7 @@ static void i2c_slave_event(i2c_inst_t *i2c, i2c_slave_event_t event)
         i2c_write_byte_raw(i2c, i2c_read_register(i2c_register));
         break;
     case I2C_SLAVE_FINISH:
-        // Повторный START завершает фазу записи, сохраняя номер регистра.
+
         i2c_phase = I2C_REGISTER;
         break;
     }
@@ -121,7 +120,7 @@ void platform_spi_slave_reset(void)
     spi_init(spi1, BUS_BAUD);
     spi_set_format(spi1, 8, SPI_CPOL_1, SPI_CPHA_1, SPI_MSB_FIRST);
     spi_set_slave(spi1, true);
-    // Первый принятый ведущим байт не содержит результата.
+
     spi_get_hw(spi1)->dr = 0x00;
 }
 
@@ -164,9 +163,9 @@ void platform_slave_init(uint8_t address, platform_register_read_t read_register
     i2c_write_register = write_register;
     i2c_init(i2c1, BUS_BAUD);
     gpio_disable_pulls(6);
-    gpio_set_function(6, GPIO_FUNC_I2C);   // SDA
+    gpio_set_function(6, GPIO_FUNC_I2C);
     gpio_disable_pulls(7);
-    gpio_set_function(7, GPIO_FUNC_I2C);   // SCL
+    gpio_set_function(7, GPIO_FUNC_I2C);
     i2c_slave_init(i2c1, address, i2c_slave_event);
 }
 

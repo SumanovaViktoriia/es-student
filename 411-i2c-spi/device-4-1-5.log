@@ -3,26 +3,17 @@
 устройство: 2e8a:000a
 серийный номер: E66098F29B462339
 порт: COM3
-начало: 2026-12-10T15:48:09
+начало: 2026-12-10T16:05:11
    0.000 --> help
-   0.003 <-- help
-   0.004 <-- help             list of commands
-   0.006 <-- i2c_write_reg    <address> <register> <value>
-   0.007 <-- i2c_read_reg     <address> <register>
-   0.008 <-- spi_write        <cs> <command> <value>
-   0.009 <-- spi_read         <cs> <command> [pause_us]
-   0.009 --> spi_read 0x01 0x8a
-   0.011 <-- spi_read 0x01 0x8a
-   0.012 <-- error: usage spi_read <cs> <command> [pause_us]
-   0.053 --> i2c_read_reg 0x76 0xD0
-   0.056 <-- i2c_read_reg 0x76 0xD0
-   0.057 <-- i2c: addr 0x76 reg 0xD0 value 0x60
-   0.057 --> i2c_read_reg 0x43 0x01
-   0.059 <-- i2c_read_reg 0x43 0x01
-   0.059 <-- error: i2c transfer
-   0.060 --> spi_write 0x01 0x00 0x65
-   0.061 <-- spi_write 0x01 0x00 0x65
-   0.062 <-- spi: cs 0x01 command 0x00 sent 0x65
-   0.062 --> i2c_read_reg 0x42 0x01
-   0.064 <-- i2c_read_reg 0x42 0x01
-   0.064 <-- error: i2c transfer
+   0.002 <-- help
+   0.003 <-- help             list of commands
+   0.005 <-- i2c_write_reg    <address> <register> <value>
+   0.006 <-- i2c_read_reg     <address> <register>
+   0.007 <-- spi_write        <cs> <command> <value>
+   0.008 <-- spi_read         <cs> <command> [pause_us]
+   0.008 --> spi_read 0x01 0x8a
+   0.009 <-- spi_read 0x01 0x8a
+   0.010 <-- error: usage spi_read <cs> <command> [pause_us]
+   0.010 --> i2c_read_reg 0x76 0xD0
+   0.011 <-- i2c_read_reg 0x76 0xD0
+   0.022 <-- error: i2c transfer

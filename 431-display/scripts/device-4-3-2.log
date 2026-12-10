@@ -1,0 +1,22 @@
+задание: 4.3.2
+проект: 431-display
+устройство: 2e8a:000a
+серийный номер: E66098F29B462339
+порт: COM3
+начало: 2026-12-10T16:32:01
+   0.000 --> disp_test_bus
+   0.001 <-- disp_test_bus
+   0.001 <-- OK MADCTL 0x48 0xA8 RESTORED
+   0.001 --> disp_size
+   0.002 <-- disp_size
+   0.002 <-- OK 240 320
+   0.002 --> disp_size 1
+   0.003 <-- disp_size 1
+   0.003 <-- ERR_ARGS
+   0.003 --> disp_screen 0xFFEEDD
+   0.004 <-- disp_screen 0xFFEEDD
+   0.170 <-- OK
+   0.171 --> disp_screen FFEEDD
+   0.172 <-- disp_screen FFEEDD
+   0.172 <-- ERR_ARGS
+Проверка 4.3.2 прошла
